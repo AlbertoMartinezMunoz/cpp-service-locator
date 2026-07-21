@@ -1,0 +1,68 @@
+@startuml
+
+skinparam style strictuml
+
+autoactivate on
+skinparam maxMessageSize 250
+
+header C++ Service Locator
+title Service Locator Sequence Diagram
+
+'----------------------------------------------------------------
+'Participants
+'----------------------------------------------------------------
+participant Application
+participant "Service Locator" as ServiceLocator
+participant "Service C Factory" as ServiceCFactory
+participant "Service C" as ServiceC
+participant "Service B Factory" as ServiceBFactory
+participant "Service B" as ServiceB
+participant "Service D Factory" as ServiceDFactory
+participant "Service D" as ServiceD
+participant "Service A Factory" as ServiceAFactory
+participant "Service A" as ServiceA
+
+'----------------------------------------------------------------
+'Notes
+'----------------------------------------------------------------
+
+'----------------------------------------------------------------
+'Sequence
+'----------------------------------------------------------------
+==Initialization==
+Application -> ServiceLocator : register(ServiceA, ServiceAFactory)
+ServiceLocator --> Application
+Application -> ServiceLocator : register(ServiceB, ServiceBFactory)
+ServiceLocator --> Application
+Application -> ServiceLocator : register(ServiceC, ServiceCFactory)
+ServiceLocator --> Application
+Application -> ServiceLocator : register(ServiceD, ServiceDFactory)
+ServiceLocator --> Application
+
+==Resolution==
+Application -> ServiceLocator : resolve(serviceLocator, ServiceA)
+ServiceLocator -> ServiceAFactory : create(ServiceA)
+ServiceAFactory -> ServiceLocator : resolve(serviceLocator, ServiceD)
+ServiceLocator -> ServiceDFactory : create(ServiceD)
+ServiceDFactory -> ServiceLocator : resolve(serviceLocator, ServiceB)
+ServiceLocator -> ServiceBFactory : create(ServiceB)
+ServiceBFactory -> ServiceLocator : resolve(serviceLocator, ServiceC)
+ServiceLocator -> ServiceCFactory : create(ServiceC)
+ServiceCFactory -> ServiceC ** : create()
+ServiceCFactory --> ServiceLocator : return IServiceC
+ServiceLocator --> ServiceBFactory : return IServiceC 
+ServiceBFactory -> ServiceB ** : create(IServiceC)
+ServiceBFactory --> ServiceLocator : return IServiceB
+ServiceLocator --> ServiceDFactory : return IServiceB 
+ServiceDFactory -> ServiceD ** : create(IServiceB)
+ServiceDFactory --> ServiceLocator : return IServiceD
+ServiceLocator --> ServiceAFactory : return IServiceD 
+ServiceAFactory -> ServiceA ** : creates(IServiceD)
+ServiceAFactory --> ServiceLocator : return IServiceA
+ServiceLocator --> Application : return IServiceA
+
+==Setup==
+
+
+@enduml
+
