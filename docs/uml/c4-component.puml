@@ -1,0 +1,66 @@
+@startuml
+!include <C4/C4_Component>
+
+AddRelTag("invisible", $textColor="transparent", $lineColor="transparent", $lineStyle = DashedLine())
+
+header C++ Service Locator
+title Service Locator C4 Component Diagram\nComponents Resolution Example
+
+'----------------------------------------------------------------
+'Actors
+'----------------------------------------------------------------
+
+'----------------------------------------------------------------
+'Components
+'----------------------------------------------------------------
+Boundary(system, "Trellis Application") {
+    Boundary(applicationlayer, "Application Layer") {
+        Component(app, "Application", "component: c", "Starting point")
+    }
+
+    Boundary(serviceslayer, "Services Layer") {
+        Component(serviceA, "Service A", "component: c", "Provides Service A\nDepends on Service D")
+        Component(serviceAFactory, "Service A Factory", "component: c", "Creates Service A")
+    }
+
+    Boundary(utilitieslayer, "Utilities Layer") {
+        Component(services, "Service Locator", "component: c", "Maps all services and their factories")
+        Component(serviceB, "Service B", "component: c", "Provides Service B\nDepends on Service C")
+        Component(serviceBFactory, "Service B Factory", "component: c", "Creates Service B")
+    }
+
+    Boundary(bsplayer, "BSP Layer") {
+        Component(serviceC, "Service C", "component: c", "Provides Service C")
+        Component(serviceCFactory, "Service C Factory", "component: c", "Creates Service C")
+        Component(serviceD, "Service D", "component: c", "Provides Service D\nDepends on Service B")
+        Component(serviceDFactory, "Service D Factory", "component: c", "Creates Service D")
+    }
+}
+
+'----------------------------------------------------------------
+'Relations
+'----------------------------------------------------------------
+Rel(app, services, "register all services and factories")
+
+Rel(serviceAFactory, serviceA, "creates")
+Rel(serviceBFactory, serviceB, "creates")
+Rel(serviceCFactory, serviceC, "creates")
+Rel(serviceDFactory, serviceD, "creates")
+
+Rel(services, serviceAFactory, "creates service A using")
+Rel(services, serviceBFactory, "creates service B using")
+Rel(services, serviceCFactory, "creates memory using")
+Rel(services, serviceDFactory, "creates service D using")
+
+Rel(app, services, "request a serviceA")
+Rel(serviceAFactory, services, "request a service D")
+Rel(serviceBFactory, services, "request a service C")
+Rel(serviceDFactory, services, "request a service B")
+
+'----------------------------------------------------------------
+'Fix Positions
+'----------------------------------------------------------------
+
+SHOW_LEGEND()
+
+@enduml
