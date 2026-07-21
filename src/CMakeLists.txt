@@ -1,6 +1,6 @@
 project(application CXX)
 
-add_subdirectory("${PROJECT_SOURCE_DIR}/example-lib")
+add_subdirectory("${PROJECT_SOURCE_DIR}/service-locator-lib")
 
 add_executable(application application.cpp)
-target_link_libraries(application example-lib)
+target_link_libraries(application service-locator-lib)
